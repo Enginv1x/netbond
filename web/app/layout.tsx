@@ -14,7 +14,7 @@ const mono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "NetBond — the uptime promise pays itself",
   description:
-    "Swiftnet, an Abuja ISP, locks a testnet bond against every subscription. Missed uptime pays the subscriber from that bond.",
+    "Swiftnet, a Minna ISP, locks a testnet bond against every subscription. Missed uptime pays the subscriber from that bond.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

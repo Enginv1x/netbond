@@ -196,7 +196,7 @@ data = {
     "admin": "$ADMIN",
     "isp": "$ISP",
     "ispName": "Swiftnet",
-    "ispCity": "Abuja",
+    "ispCity": "Minna",
     "monitorPublic": "$MONITOR",
     "disputeWindowSecs": 86400,
     "demoPlanId": int("$DEMO_PLAN" or "2"),

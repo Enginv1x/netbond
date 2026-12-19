@@ -1,6 +1,6 @@
 # NetBond
 
-Swiftnet, an ISP in Abuja, posts a bond in testnet USDC for every plan it sells. A subscriber prepays that plan. If Swiftnet misses the uptime it promised, a monitor signs an outage report, the Soroban contract checks the signature, and the subscriber is credited from the bond. The subscriber can cancel and take the unused part of the prepayment back.
+Swiftnet, an ISP in Minna, posts a bond in testnet USDC for every plan it sells. A subscriber prepays that plan. If Swiftnet misses the uptime it promised, a monitor signs an outage report, the Soroban contract checks the signature, and the subscriber is credited from the bond. The subscriber can cancel and take the unused part of the prepayment back.
 
 The customer pays for uptime. The bond is what makes the promise collect itself.
 
