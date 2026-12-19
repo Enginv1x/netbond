@@ -19,28 +19,34 @@ export function Shell({ children }: { children: ReactNode }) {
   const wallet = useWallet();
   return (
     <div className="shell">
-      <header className="wrap top">
-        <Link href="/" className="brand">
-          <strong>NetBond</strong>
-          <span>Swiftnet · {deployment.ispCity}</span>
-        </Link>
-        <nav className="nav">
-          {links.map((link) => (
-            <Link key={link.href} href={link.href} aria-current={path === link.href ? "page" : undefined}>
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-        <span className="stamp">TESTNET</span>
-        {wallet.address ? (
-          <button className="ghost" onClick={wallet.disconnect} title={wallet.address}>
-            {shortId(wallet.address)}
-          </button>
-        ) : (
-          <button className="solid" onClick={() => void wallet.connect()}>
-            Connect Freighter
-          </button>
-        )}
+      <header className="topbar">
+        <div className="wrap top">
+          <Link href="/" className="brand">
+            <strong>NetBond</strong>
+            <span>Swiftnet · {deployment.ispCity}</span>
+          </Link>
+          <span className="status-pill" role="status">
+            <span className="pulse" aria-hidden="true" />
+            STELLAR TESTNET
+          </span>
+          <nav className="nav">
+            {links.map((link) => (
+              <Link key={link.href} href={link.href} aria-current={path === link.href ? "page" : undefined}>
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+          {wallet.address ? (
+            <button className="ghost" onClick={wallet.disconnect} title={wallet.address}>
+              {shortId(wallet.address)}
+            </button>
+          ) : (
+            <button className="solid connect" onClick={() => void wallet.connect()}>
+              <span className="connect-full">Connect Freighter</span>
+              <span className="connect-short">Connect</span>
+            </button>
+          )}
+        </div>
       </header>
       <main className="wrap main">{children}</main>
       <footer className="wrap foot">

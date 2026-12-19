@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Shell } from "@/components/shell";
 import {
@@ -50,7 +51,37 @@ export default function SubscriberPage() {
 
   return (
     <Shell>
-      <div className="kicker">Subscriber portal</div>
+      <section className="guide" aria-label="Test in 60 seconds">
+        <div className="kicker">Test in 60 seconds</div>
+        <h2>A judge can finish a line in a minute</h2>
+        <ol>
+          <li>
+            <span>01</span>
+            <strong>Connect Freighter on testnet</strong>
+            <p>Use the button in the nav. The app refuses a mainnet wallet.</p>
+          </li>
+          <li>
+            <span>02</span>
+            <strong>Drip free nUSDC</strong>
+            <p>Get test XLM, trust nUSDC, then take one faucet drip.</p>
+          </li>
+          <li>
+            <span>03</span>
+            <strong>Subscribe to Orbit Demo</strong>
+            <p>10 nUSDC for 10 minutes. Swiftnet’s bond reserves the match.</p>
+          </li>
+          <li>
+            <span>04</span>
+            <strong>Cancel for a prorated refund</strong>
+            <p>Unused time comes back. Downtime past the promise is paid from the bond.</p>
+          </li>
+        </ol>
+        <p className="muted" style={{ marginBottom: 0 }}>
+          No wallet? <Link href="/#sandbox">Open the SLA sandbox</Link> on the Bond page.
+        </p>
+      </section>
+
+      <div className="kicker">Subscriber portal · {deployment.ispName} · {deployment.ispCity}</div>
       <h1>Your Swiftnet line</h1>
       <p className="lede">
         Connect a Freighter wallet on testnet, take a drip of {deployment.tokenCode}, and prepay a plan.
@@ -70,43 +101,51 @@ export default function SubscriberPage() {
         <span className={book && book.mine.length > 0 ? "pill done" : "pill"}>5. Subscribed</span>
       </div>
 
-      <div className="actions">
-        {wallet.address && (
-          <button className="ghost" disabled={!!busy} onClick={() => run("Friendbot", async () => fundWithFriendbot(wallet.address!))}>
-            Get test XLM
-          </button>
+      <article className="card">
+        <h3>Faucet and trustline</h3>
+        <p className="muted">These steps only fund a testnet account. nUSDC is play money.</p>
+        <div className="actions">
+          {wallet.address && (
+            <button className="ghost" disabled={!!busy} onClick={() => run("Friendbot", async () => fundWithFriendbot(wallet.address!))}>
+              Get test XLM
+            </button>
+          )}
+          {wallet.address && deployed && (
+            <button className="ghost" disabled={!!busy} onClick={() => run("Trustline", () => changeTrust(wallet.address!, wallet.sign))}>
+              Trust {deployment.tokenCode}
+            </button>
+          )}
+          {wallet.address && deployed && (
+            <button className="solid" disabled={!!busy} onClick={() => run("Faucet drip", () => drip(wallet.address!, wallet.sign))}>
+              Get test {deployment.tokenCode}
+            </button>
+          )}
+          {!wallet.address && <p className="muted">Connect Freighter to fund this account.</p>}
+        </div>
+        {account && (
+          <p className="muted">
+            <span className="num">{account.xlm}</span> XLM · <span className="num">{account.token}</span> {deployment.tokenCode}
+            {busy ? ` · ${busy}…` : ""}
+          </p>
         )}
-        {wallet.address && deployed && (
-          <button className="ghost" disabled={!!busy} onClick={() => run("Trustline", () => changeTrust(wallet.address!, wallet.sign))}>
-            Trust {deployment.tokenCode}
-          </button>
-        )}
-        {wallet.address && deployed && (
-          <button className="ghost" disabled={!!busy} onClick={() => run("Faucet drip", () => drip(wallet.address!, wallet.sign))}>
-            Get test {deployment.tokenCode}
-          </button>
-        )}
-      </div>
-      {account && (
-        <p className="muted">
-          {account.xlm} XLM · {account.token} {deployment.tokenCode}
-          {busy ? ` · ${busy}…` : ""}
-        </p>
-      )}
+      </article>
 
       <section className="section">
         <h2>Plans</h2>
+        <div className="stack-list">
         {(book?.plans ?? []).filter((plan) => plan.active).map((plan) => (
           <article className="card" key={plan.id.toString()}>
             <div className="row">
               <div>
                 <h3>{plan.name}</h3>
-                <p className="muted">
-                  {formatDuration(plan.period_secs)} · promised {formatBps(plan.uptime_bps)} · {plan.subscriber_count} lines
-                </p>
+                <div className="badges">
+                  <span className="badge ok">{formatBps(plan.uptime_bps)} SLA</span>
+                  <span className="badge">{formatDuration(plan.period_secs)}</span>
+                  <span className="badge">{plan.subscriber_count} lines</span>
+                </div>
               </div>
               <div>
-                <strong>{formatUsdc(plan.price)} nUSDC</strong>
+                <strong className="num">{formatUsdc(plan.price)} nUSDC</strong>
                 <div>
                   <button
                     className="solid"
@@ -122,10 +161,12 @@ export default function SubscriberPage() {
         ))}
         {deployed && book && book.plans.length === 0 && <p>Swiftnet has not listed a plan yet.</p>}
         {!deployed && <p>The contract is not deployed in this checkout yet.</p>}
+        </div>
       </section>
 
       <section className="section">
         <h2>Your subscriptions</h2>
+        <div className="stack-list">
         {(book?.mine ?? []).map((sub) => {
           const plan = book?.plans.find((item) => item.id === sub.plan_id);
           const elapsed = book ? (book.now > sub.start ? book.now - sub.start : 0n) : 0n;
@@ -136,12 +177,13 @@ export default function SubscriberPage() {
             <article className="card" key={sub.id.toString()}>
               <div className="row">
                 <h3>{plan?.name ?? `Plan ${sub.plan_id}`} · #{sub.id.toString()}</h3>
-                <span>{statusName(sub.status)}</span>
+                <span className="badge">{statusName(sub.status)}</span>
               </div>
               <div className="meter" title="Share of elapsed time that was up"><span style={{ width: `${width}%` }} /></div>
               <p className="muted">
-                Started {when(sub.start)} · downtime {sub.downtime_secs.toString()}s · credits {formatUsdc(sub.credits)} nUSDC
-                · escrow left {formatUsdc(sub.escrow)}
+                Started {when(sub.start)} · downtime <span className="num">{sub.downtime_secs.toString()}s</span> · credits{" "}
+                <span className="num good">{formatUsdc(sub.credits)}</span> nUSDC
+                · escrow left <span className="num">{formatUsdc(sub.escrow)}</span>
               </p>
               {sub.status === 1 && (
                 <div className="actions">
@@ -159,6 +201,7 @@ export default function SubscriberPage() {
           );
         })}
         {book && book.mine.length === 0 && <p className="muted">No subscription on this wallet yet.</p>}
+        </div>
       </section>
 
       <TxList txs={txs} />

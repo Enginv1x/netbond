@@ -2,13 +2,19 @@
 
 import Link from "next/link";
 import { Shell } from "@/components/shell";
+import { BondGauge } from "@/components/gauge";
+import { IconLock, IconPulse, IconSign } from "@/components/icons";
+import { SlaSandbox } from "@/components/sandbox";
 import { deployment } from "@/lib/deployment";
-import { formatBps, formatDuration, formatUsdc, txUrl } from "@/lib/format";
+import { formatBps, formatDuration, formatUsdc, shortId, txUrl } from "@/lib/format";
 import { useBook } from "@/lib/use-book";
 
 export default function HomePage() {
   const { book, error, loading, deployed } = useBook();
-  const bondFree = book ? book.bond.balance - book.bond.reserved : 0n;
+  const free = book ? book.bond.balance - book.bond.reserved : 0n;
+  const reserved = book?.bond.reserved ?? 0n;
+  const credited = (book?.claims ?? []).reduce((sum, claim) => sum + claim.credit, 0n);
+
   return (
     <Shell>
       <section className="hero">
@@ -22,30 +28,49 @@ export default function HomePage() {
           </p>
           <div className="actions">
             <Link className="solid" href="/subscriber">Subscribe</Link>
+            <Link className="ghost" href="/#sandbox">Try the SLA sandbox</Link>
             <Link className="ghost" href="/isp">Swiftnet desk</Link>
           </div>
         </div>
-        <aside className="panel">
-          <div className="label">Bond still free to back new lines</div>
-          <strong className="figure">{deployed && book ? `${formatUsdc(bondFree)} nUSDC` : "—"}</strong>
+        <aside className="panel bond-card">
+          <div className="row">
+            <div className="label">Bond health</div>
+            <span className="live"><span className="pulse" aria-hidden="true" /> Live testnet</span>
+          </div>
+          {deployed && book ? (
+            <BondGauge
+              parts={[
+                { label: "Free", value: free > 0n ? free : 0n, tone: "ok" },
+                { label: "Reserved", value: reserved, tone: "cyan" },
+                { label: "Credited out", value: credited, tone: "warn" },
+              ]}
+            />
+          ) : (
+            <strong className="figure">—</strong>
+          )}
           <p className="muted">
-            {loading ? "Reading the ledger…" : error || "Credits come from this bond, not from a support ticket."}
+            {loading ? "Reading the ledger…" : error || "Credits come from this bond. The prepayment stays in escrow."}
           </p>
         </aside>
       </section>
 
+      <SlaSandbox />
+
       <section className="grid-3">
-        <article className="card">
+        <article className="card step">
+          <div className="icon"><IconLock /></div>
           <div className="step-no">01</div>
           <h3>Prepay, and the bond locks</h3>
           <p>You pay the plan price. The contract reserves the same amount of Swiftnet’s deposit until the period ends.</p>
         </article>
-        <article className="card">
+        <article className="card step">
+          <div className="icon"><IconSign /></div>
           <div className="step-no">02</div>
           <h3>A monitor signs the outage</h3>
           <p>The report is an ed25519 signature over this contract, the subscription, and a nonce. A forged or replayed report is rejected.</p>
         </article>
-        <article className="card">
+        <article className="card step">
+          <div className="icon"><IconPulse /></div>
           <div className="step-no">03</div>
           <h3>You pay only for uptime</h3>
           <p>Downtime past the promise is credited from the bond. Unused time is refunded from the prepayment if you cancel.</p>
@@ -56,17 +81,19 @@ export default function HomePage() {
         <h2>Plans on the book</h2>
         {!deployed && <p>Deploy the contracts to fill this list. The commands are in the README.</p>}
         <div className="grid-2">
-          <div>
+          <div className="stack-list">
             {(book?.plans ?? []).map((plan) => (
               <article className="card" key={plan.id.toString()}>
                 <div className="row">
                   <h3>{plan.name}</h3>
-                  <strong>{formatUsdc(plan.price)} nUSDC</strong>
+                  <strong className="num">{formatUsdc(plan.price)} nUSDC</strong>
                 </div>
-                <p className="muted">
-                  {formatDuration(plan.period_secs)} · promised {formatBps(plan.uptime_bps)} · {plan.subscriber_count} subscribers
-                  {plan.active ? "" : " · paused"}
-                </p>
+                <div className="badges">
+                  <span className={plan.uptime_bps >= 9900 ? "badge ok" : "badge"}>{formatBps(plan.uptime_bps)} SLA</span>
+                  <span className="badge">{formatDuration(plan.period_secs)}</span>
+                  <span className="badge">{plan.subscriber_count} subscribers</span>
+                  {!plan.active && <span className="badge warn">Paused</span>}
+                </div>
               </article>
             ))}
             {deployed && book && book.plans.length === 0 && <p>No plans yet. Swiftnet can list one from the desk.</p>}
@@ -80,6 +107,7 @@ export default function HomePage() {
                 {deployment.sampleTxs.map((tx) => (
                   <li key={tx.hash}>
                     <a href={txUrl(tx.hash)} target="_blank" rel="noreferrer">{tx.label}</a>
+                    <div className="mono muted">{shortId(tx.hash)}</div>
                     <div className="muted">{tx.note}</div>
                   </li>
                 ))}

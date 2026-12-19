@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Shell } from "@/components/shell";
+import { UtilizationBar } from "@/components/gauge";
 import { createPlan, depositBond, openDispute, withdrawBond } from "@/lib/chain";
 import { deployment } from "@/lib/deployment";
 import {
@@ -49,6 +50,7 @@ export default function IspPage() {
   }
 
   const free = book ? book.bond.balance - book.bond.reserved : 0n;
+  const credited = (book?.claims ?? []).reduce((sum, claim) => sum + claim.credit, 0n);
   const isSwiftnet = wallet.address && wallet.address === deployment.isp;
 
   return (
@@ -74,8 +76,29 @@ export default function IspPage() {
         </article>
         <article className="panel">
           <div className="label">Free to withdraw</div>
-          <strong className="figure">{book ? formatUsdc(free) : "—"}</strong>
+          <strong className="figure good">{book ? formatUsdc(free) : "—"}</strong>
         </article>
+      </section>
+
+      <section className="card section">
+        <h3>Bond collateral utilization</h3>
+        {book ? (
+          <>
+            <UtilizationBar
+              totalLabel="Deposited"
+              total={book.bond.balance}
+              parts={[
+                { label: "Reserved", value: book.bond.reserved, tone: "cyan" },
+                { label: "Free to withdraw", value: free > 0n ? free : 0n, tone: "ok" },
+              ]}
+            />
+            <p className="muted">
+              <span className="num">{formatUsdc(credited)}</span> nUSDC already credited out of this bond on recent claims.
+            </p>
+          </>
+        ) : (
+          <p className="muted">Reading the ledger…</p>
+        )}
       </section>
 
       <section className="grid-2 section">
@@ -141,67 +164,73 @@ export default function IspPage() {
 
       <section className="section">
         <h2>Subscribers</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Id</th><th>Subscriber</th><th>Status</th><th>Credits</th><th>Escrow</th><th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {(book?.ispSubs ?? []).map((sub) => (
-              <tr key={sub.id.toString()}>
-                <td className="mono">{sub.id.toString()}</td>
-                <td className="mono">{shortId(sub.subscriber)}</td>
-                <td>{statusName(sub.status)}</td>
-                <td>{formatUsdc(sub.credits)}</td>
-                <td>{formatUsdc(sub.escrow)}</td>
-                <td>
-                  {sub.status === 1 && !sub.dispute_used && wallet.address === sub.isp && (
-                    <button className="ghost" disabled={!!busy} onClick={() => run("Open dispute", () => openDispute(sub.id, wallet.address!, wallet.sign))}>
-                      Dispute
-                    </button>
-                  )}
-                </td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Id</th><th>Subscriber</th><th>Status</th><th>Credits</th><th>Escrow</th><th></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {(book?.ispSubs ?? []).map((sub) => (
+                <tr key={sub.id.toString()}>
+                  <td className="mono">{sub.id.toString()}</td>
+                  <td className="mono">{shortId(sub.subscriber)}</td>
+                  <td>{statusName(sub.status)}</td>
+                  <td className="num">{formatUsdc(sub.credits)}</td>
+                  <td className="num">{formatUsdc(sub.escrow)}</td>
+                  <td>
+                    {sub.status === 1 && !sub.dispute_used && wallet.address === sub.isp && (
+                      <button className="ghost" disabled={!!busy} onClick={() => run("Open dispute", () => openDispute(sub.id, wallet.address!, wallet.sign))}>
+                        Dispute
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         {book && book.ispSubs.length === 0 && <p className="muted">No subscribers on the published Swiftnet account yet.</p>}
       </section>
 
       <section className="section">
         <h2>Recent claims</h2>
-        <table>
-          <thead>
-            <tr><th>Claim</th><th>Line</th><th>Downtime</th><th>Credit</th><th>When</th></tr>
-          </thead>
-          <tbody>
-            {(book?.claims ?? []).map((claim) => (
-              <tr key={claim.id.toString()}>
-                <td className="mono">{claim.id.toString()}</td>
-                <td className="mono">{claim.sub_id.toString()}</td>
-                <td>{formatDuration(claim.downtime_secs)}</td>
-                <td className="good">{formatUsdc(claim.credit)}</td>
-                <td>{when(claim.at)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Claim</th><th>Line</th><th>Downtime</th><th>Credit</th><th>When</th></tr>
+            </thead>
+            <tbody>
+              {(book?.claims ?? []).map((claim) => (
+                <tr key={claim.id.toString()}>
+                  <td className="mono">{claim.id.toString()}</td>
+                  <td className="mono">{claim.sub_id.toString()}</td>
+                  <td>{formatDuration(claim.downtime_secs)}</td>
+                  <td className="good num">{formatUsdc(claim.credit)}</td>
+                  <td>{when(claim.at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section className="section">
         <h2>Plans</h2>
+        <div className="stack-list">
         {(book?.plans ?? []).map((plan) => (
           <article className="card" key={plan.id.toString()}>
             <div className="row">
               <h3>{plan.name}</h3>
-              <span>{plan.active ? "On sale" : "Paused"}</span>
+              <span className={plan.active ? "badge ok" : "badge warn"}>{plan.active ? "On sale" : "Paused"}</span>
             </div>
             <p className="muted">
-              {formatUsdc(plan.price)} · {formatDuration(plan.period_secs)} · {formatBps(plan.uptime_bps)} · {plan.subscriber_count} lines
+              <span className="num">{formatUsdc(plan.price)}</span> · {formatDuration(plan.period_secs)} · {formatBps(plan.uptime_bps)} · {plan.subscriber_count} lines
             </p>
           </article>
         ))}
+        </div>
       </section>
       <p className="muted">Outage reports are submitted by the monitor, not from this desk. A credit row above is the proof one landed.</p>
     </Shell>

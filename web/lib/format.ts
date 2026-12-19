@@ -27,6 +27,27 @@ export function formatBps(bps: number): string {
   return `${(bps / 100).toFixed(2)}%`;
 }
 
+export function formatStroops(stroops: bigint | number | string): string {
+  const value = typeof stroops === "bigint" ? stroops : BigInt(stroops);
+  const negative = value < 0n;
+  const digits = (negative ? -value : value).toString();
+  const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return negative ? `-${grouped}` : grouped;
+}
+
+/** Compact clock for sliders: 2m 25s, 8h 12m 0s, 10d 0h 0m. */
+export function formatClock(seconds: bigint | number): string {
+  const value = typeof seconds === "bigint" ? Number(seconds) : Math.max(0, Math.floor(seconds));
+  const days = Math.floor(value / 86_400);
+  const hours = Math.floor((value % 86_400) / 3_600);
+  const minutes = Math.floor((value % 3_600) / 60);
+  const secs = value % 60;
+  if (days > 0) return `${days}d ${hours}h ${minutes}m`;
+  if (hours > 0) return `${hours}h ${minutes}m ${secs}s`;
+  if (minutes > 0) return `${minutes}m ${secs}s`;
+  return `${secs}s`;
+}
+
 export function formatDuration(seconds: bigint | number): string {
   const value = typeof seconds === "bigint" ? Number(seconds) : seconds;
   if (value % 86_400 === 0 && value >= 86_400) {
