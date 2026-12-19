@@ -38,7 +38,7 @@ export function BondGauge({ parts }: { parts: GaugePart[] }) {
   }, []);
 
   const widths = shares(parts.map((part) => part.value));
-  const free = parts.find((part) => part.label === "Free")?.value ?? 0n;
+  const free = parts.find((part) => part.label === "Free collateral" || part.label === "Free")?.value ?? 0n;
   let traveled = 0;
 
   return (
@@ -77,7 +77,7 @@ export function BondGauge({ parts }: { parts: GaugePart[] }) {
         </svg>
         <div className="donut-hole">
           <strong>{formatUsdc(free)}</strong>
-          <span>free nUSDC</span>
+          <span>free collateral</span>
         </div>
       </div>
       <ul className="legend">

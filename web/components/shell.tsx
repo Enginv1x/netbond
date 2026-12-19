@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { deployment, isDeployed } from "@/lib/deployment";
 import { accountUrl, contractUrl, shortId } from "@/lib/format";
 import { useWallet } from "@/lib/wallet";
+import { OrbitBackdrop } from "@/components/orbit";
 import type { ReactNode } from "react";
 
 const links = [
@@ -21,6 +22,8 @@ export function Shell({ children }: { children: ReactNode }) {
   useReveal(path);
   return (
     <div className="shell">
+      <OrbitBackdrop />
+      <div className="orbit-veil" aria-hidden="true" />
       <header className="topbar">
         <div className="wrap top">
           <Link href="/" className="brand">

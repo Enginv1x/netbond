@@ -19,65 +19,73 @@ export default function HomePage() {
     <Shell>
       <section className="hero">
         <div data-reveal>
-          <div className="kicker">{deployment.ispName} · {deployment.ispCity}</div>
+          <div className="kicker">{deployment.ispName} · {deployment.ispCity} // Minna link</div>
           <h1>The ISP posts a bond. The uptime promise pays itself.</h1>
           <p className="lede">
-            A subscriber prepays a Swiftnet plan in testnet USDC. Swiftnet locks the same
-            amount. If the line is down past the promised uptime, a signed outage report
-            credits the subscriber from that bond. Cancel anytime and the unused days come back.
+            Swiftnet locks matching bond collateral for every prepaid line in Minna.
+            A missed SLA threshold pays the subscriber from that bond.
           </p>
           <div className="actions">
             <Link className="solid" href="/subscriber">Subscribe</Link>
             <Link className="ghost" href="/#sandbox">Try the SLA sandbox</Link>
-            <Link className="ghost" href="/isp">Swiftnet desk</Link>
           </div>
         </div>
-        <aside className="panel bond-card delay-1" data-reveal>
+        <aside className="panel bond-card hud delay-1" data-reveal>
           <div className="row">
-            <div className="label">Bond health</div>
-            <span className="live"><span className="pulse" aria-hidden="true" /> Live testnet</span>
+            <div className="label">Live bond collateral</div>
+            <span className="live"><span className="pulse" aria-hidden="true" /> Soroban testnet</span>
+          </div>
+          <div className="telemetry">
+            <span>Minna link health</span>
+            <span>SLA threshold on book</span>
+            <span>Ed25519 monitor</span>
           </div>
           {deployed && book ? (
             <BondGauge
               parts={[
-                { label: "Free", value: free > 0n ? free : 0n, tone: "ok" },
-                { label: "Reserved", value: reserved, tone: "cyan" },
-                { label: "Credited out", value: credited, tone: "warn" },
+                { label: "Free collateral", value: free > 0n ? free : 0n, tone: "ok" },
+                { label: "Reserved escrow", value: reserved, tone: "cyan" },
+                { label: "Credited from bond", value: credited, tone: "warn" },
               ]}
             />
           ) : (
             <strong className="figure">—</strong>
           )}
           <p className="muted">
-            {loading ? "Reading the ledger…" : error || "Credits come from this bond. The prepayment stays in escrow."}
+            {loading ? "Reading the ledger…" : error || "Ed25519 monitor reports credit downtime from this bond. Prepayment stays in escrow."}
           </p>
         </aside>
       </section>
 
       <SlaSandbox />
 
-      <section className="grid-3 section">
-        <article className="card step" data-reveal>
+      <section className="section">
+        <div className="kicker">01 // Protocol</div>
+        <h2>Escrow, monitor signature, SLA credit</h2>
+      <div className="grid-3">
+        <article className="card step hud" data-reveal>
           <div className="icon"><IconLock /></div>
           <div className="step-no">01</div>
           <h3>Prepay, and the bond locks</h3>
           <p>You pay the plan price. The contract reserves the same amount of Swiftnet’s deposit until the period ends.</p>
         </article>
-        <article className="card step delay-1" data-reveal>
+        <article className="card step hud delay-1" data-reveal>
           <div className="icon"><IconSign /></div>
           <div className="step-no">02</div>
-          <h3>A monitor signs the outage</h3>
-          <p>The report is an ed25519 signature over this contract, the subscription, and a nonce. A forged or replayed report is rejected.</p>
+          <h3>Ed25519 monitor verification</h3>
+          <p>The report is an Ed25519 signature over this contract, the subscription, and a nonce. A forged or replayed report is rejected.</p>
         </article>
-        <article className="card step delay-2" data-reveal>
+        <article className="card step hud delay-2" data-reveal>
           <div className="icon"><IconPulse /></div>
           <div className="step-no">03</div>
           <h3>You pay only for uptime</h3>
           <p>Downtime past the promise is credited from the bond. Unused time is refunded from the prepayment if you cancel.</p>
         </article>
+      </div>
       </section>
 
       <section className="section" data-reveal>
+        <div className="kicker">03 // Swiftnet plans</div>
         <h2>Plans on the book</h2>
         {!deployed && <p>Deploy the contracts to fill this list. The commands are in the README.</p>}
         <div className="grid-2">

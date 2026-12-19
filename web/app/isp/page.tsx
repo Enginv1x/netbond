@@ -55,7 +55,7 @@ export default function IspPage() {
 
   return (
     <Shell>
-      <div className="kicker">{deployment.ispName} desk · {deployment.ispCity}</div>
+      <div className="kicker">01 // {deployment.ispName} desk · {deployment.ispCity}</div>
       <h1>The bond behind the promise</h1>
       <p className="lede">
         Post a plan, lock nUSDC, and watch credits leave the bond when a monitor report is accepted.
@@ -66,21 +66,21 @@ export default function IspPage() {
       {notice && <p className="banner ok">{notice}</p>}
 
       <section className="grid-3">
-        <article className="panel" data-reveal>
-          <div className="label">Bond on deposit</div>
+        <article className="panel hud" data-reveal>
+          <div className="label">Bond collateral</div>
           <strong className="figure">{book ? formatUsdc(book.bond.balance) : "—"}</strong>
         </article>
-        <article className="panel delay-1" data-reveal>
-          <div className="label">Reserved for open lines</div>
+        <article className="panel hud delay-1" data-reveal>
+          <div className="label">Reserved escrow</div>
           <strong className="figure">{book ? formatUsdc(book.bond.reserved) : "—"}</strong>
         </article>
-        <article className="panel delay-2" data-reveal>
+        <article className="panel hud delay-2" data-reveal>
           <div className="label">Free to withdraw</div>
           <strong className="figure good">{book ? formatUsdc(free) : "—"}</strong>
         </article>
       </section>
 
-      <section className="card section" data-reveal>
+      <section className="card hud section" data-reveal>
         <h3>Bond collateral utilization</h3>
         {book ? (
           <>

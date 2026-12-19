@@ -83,7 +83,7 @@ export default function VerifyPage() {
 
   return (
     <Shell>
-      <div className="kicker">On-chain audit · {deployment.ispName} · {deployment.ispCity}</div>
+      <div className="kicker">01 // On-chain audit · {deployment.ispName} · {deployment.ispCity}</div>
       <h1>Anyone can read the book</h1>
       <p className="lede">
         A subscription’s credits, downtime, and nonce are on the contract. This page does not
@@ -100,6 +100,7 @@ export default function VerifyPage() {
       </div>
 
       <section className="section">
+        <div className="kicker">02 // Soroban settlement</div>
         <h2>Transaction timeline</h2>
         <p className="muted">The published walkthrough, in the order a judge can replay it.</p>
         <ol className="timeline">

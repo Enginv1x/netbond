@@ -52,7 +52,7 @@ export default function SubscriberPage() {
   return (
     <Shell>
       <section className="guide" aria-label="Test in 60 seconds" data-reveal>
-        <div className="kicker">Test in 60 seconds</div>
+        <div className="kicker">01 // Test in 60 seconds</div>
         <h2>A judge can finish a line in a minute</h2>
         <ol>
           <li>
@@ -81,7 +81,7 @@ export default function SubscriberPage() {
         </p>
       </section>
 
-      <div className="kicker">Subscriber portal · {deployment.ispName} · {deployment.ispCity}</div>
+      <div className="kicker">02 // Subscriber portal · {deployment.ispName} · {deployment.ispCity}</div>
       <h1>Your Swiftnet line</h1>
       <p className="lede">
         Connect a Freighter wallet on testnet, take a drip of {deployment.tokenCode}, and prepay a plan.

@@ -155,9 +155,9 @@ export function SlaSandbox() {
   const verdictClass = verdict.kind === "ok" ? "ok" : verdict.kind === "reject" ? "error" : "";
 
   return (
-    <section className="section sandbox" id="sandbox" data-reveal>
-      <div className="kicker">No wallet required</div>
-      <h2>SLA &amp; Payout Sandbox (mirrors Soroban math)</h2>
+    <section className={`section sandbox tone-${tone}`} id="sandbox" data-reveal>
+      <div className="kicker">02 // SLA sandbox</div>
+      <h2>SLA threshold and payout sandbox</h2>
       <p className="lede">
         Drag the sliders. Credit is price times the downtime past the allowance, divided by the period, rounded down.
         Cancel refunds the unused share of the prepayment. The credit and the refund are separate.
@@ -179,7 +179,7 @@ export function SlaSandbox() {
       </div>
 
       <div className="sandbox-grid">
-        <div className="card">
+        <div className="card hud">
           <label className="slider">
             <span className="row">
               <span>Simulated downtime</span>
@@ -226,7 +226,7 @@ export function SlaSandbox() {
               <span className="sla-mark" style={{ left: `${plan.uptimeBps / 100}%` }} title={`Promised ${formatBps(plan.uptimeBps)}`} />
             </div>
             <div className="row muted">
-              <span>Promised {formatBps(plan.uptimeBps)}</span>
+              <span>SLA threshold {formatBps(plan.uptimeBps)}</span>
               <span>Allowance {formatClock(allowed)}</span>
             </div>
           </div>
@@ -254,8 +254,8 @@ export function SlaSandbox() {
           </div>
         </div>
 
-        <div className="card report">
-          <div className="label">Ed25519 signed report</div>
+        <div className="card report hud">
+          <div className="label">Ed25519 monitor verification</div>
           <h3>104-byte outage message</h3>
           <dl className="fields">
             <div><dt>contract_id</dt><dd className="mono">{deployment.contractId}</dd></div>

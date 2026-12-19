@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
-import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Chakra_Petch, Inter, JetBrains_Mono } from "next/font/google";
 import { WalletProvider } from "@/lib/wallet";
 import "./globals.css";
 
-const display = Fraunces({ subsets: ["latin"], variable: "--font-display" });
-const sans = Plus_Jakarta_Sans({
+const display = Chakra_Petch({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
+  variable: "--font-display",
+});
+const sans = Inter({
+  subsets: ["latin"],
   variable: "--font-sans",
 });
 const mono = JetBrains_Mono({
