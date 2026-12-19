@@ -66,21 +66,21 @@ export default function IspPage() {
       {notice && <p className="banner ok">{notice}</p>}
 
       <section className="grid-3">
-        <article className="panel">
+        <article className="panel" data-reveal>
           <div className="label">Bond on deposit</div>
           <strong className="figure">{book ? formatUsdc(book.bond.balance) : "—"}</strong>
         </article>
-        <article className="panel">
+        <article className="panel delay-1" data-reveal>
           <div className="label">Reserved for open lines</div>
           <strong className="figure">{book ? formatUsdc(book.bond.reserved) : "—"}</strong>
         </article>
-        <article className="panel">
+        <article className="panel delay-2" data-reveal>
           <div className="label">Free to withdraw</div>
           <strong className="figure good">{book ? formatUsdc(free) : "—"}</strong>
         </article>
       </section>
 
-      <section className="card section">
+      <section className="card section" data-reveal>
         <h3>Bond collateral utilization</h3>
         {book ? (
           <>
@@ -101,7 +101,7 @@ export default function IspPage() {
         )}
       </section>
 
-      <section className="grid-2 section">
+      <section className="grid-2 section" data-reveal>
         <form
           className="card stack"
           onSubmit={(event) => {
@@ -219,8 +219,8 @@ export default function IspPage() {
       <section className="section">
         <h2>Plans</h2>
         <div className="stack-list">
-        {(book?.plans ?? []).map((plan) => (
-          <article className="card" key={plan.id.toString()}>
+        {(book?.plans ?? []).map((plan, index) => (
+          <article className={index % 2 === 1 ? "card delay-1" : "card"} data-reveal key={plan.id.toString()}>
             <div className="row">
               <h3>{plan.name}</h3>
               <span className={plan.active ? "badge ok" : "badge warn"}>{plan.active ? "On sale" : "Paused"}</span>

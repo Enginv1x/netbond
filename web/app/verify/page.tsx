@@ -104,7 +104,7 @@ export default function VerifyPage() {
         <p className="muted">The published walkthrough, in the order a judge can replay it.</p>
         <ol className="timeline">
           {WALKTHROUGH.map((step, index) => (
-            <li key={step.title}>
+            <li key={step.title} className={index % 3 === 1 ? "delay-1" : index % 3 === 2 ? "delay-2" : undefined} data-reveal>
               <span className="dot">{String(index + 1).padStart(2, "0")}</span>
               <article className="card">
                 <div className="row">

@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { formatUsdc } from "@/lib/format";
 
 export interface GaugePart {
@@ -5,6 +8,11 @@ export interface GaugePart {
   value: bigint;
   tone: "ok" | "cyan" | "warn";
 }
+
+const SIZE = 176;
+const STROKE = 14;
+const RADIUS = (SIZE - STROKE) / 2;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 function shares(values: bigint[]): number[] {
   const safe = values.map((value) => (value > 0n ? value : 0n));
@@ -16,29 +24,59 @@ function shares(values: bigint[]): number[] {
   return raw;
 }
 
+function toneColor(tone: GaugePart["tone"]): string {
+  if (tone === "ok") return "#10B981";
+  if (tone === "cyan") return "#38BDF8";
+  return "#F59E0B";
+}
+
 export function BondGauge({ parts }: { parts: GaugePart[] }) {
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setDrawn(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   const widths = shares(parts.map((part) => part.value));
   const free = parts.find((part) => part.label === "Free")?.value ?? 0n;
-  let cursor = 0;
-  const stops = parts
-    .map((part, index) => {
-      const start = cursor;
-      cursor += widths[index] ?? 0;
-      const color = part.tone === "ok" ? "#10B981" : part.tone === "cyan" ? "#38BDF8" : "#F59E0B";
-      return `${color} ${start}% ${cursor}%`;
-    })
-    .join(", ");
-  const empty = parts.every((part) => part.value <= 0n);
+  let traveled = 0;
 
   return (
     <div className="gauge">
-      <div
-        className="donut"
-        style={{ background: empty ? "rgba(148,163,184,0.22)" : `conic-gradient(${stops})` }}
-        aria-hidden="true"
-      >
+      <div className="donut">
+        <svg viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
+          <circle
+            className="gauge-track"
+            cx={SIZE / 2}
+            cy={SIZE / 2}
+            r={RADIUS}
+            fill="none"
+            strokeWidth={STROKE}
+          />
+          {parts.map((part, index) => {
+            const length = drawn ? ((widths[index] ?? 0) / 100) * CIRCUMFERENCE : 0;
+            const dashoffset = -traveled;
+            traveled += ((widths[index] ?? 0) / 100) * CIRCUMFERENCE;
+            return (
+              <circle
+                key={part.label}
+                className="gauge-arc"
+                cx={SIZE / 2}
+                cy={SIZE / 2}
+                r={RADIUS}
+                fill="none"
+                stroke={toneColor(part.tone)}
+                strokeWidth={STROKE}
+                strokeLinecap="butt"
+                strokeDasharray={`${length} ${CIRCUMFERENCE - length}`}
+                strokeDashoffset={dashoffset}
+                transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
+              />
+            );
+          })}
+        </svg>
         <div className="donut-hole">
-          <strong className="num">{formatUsdc(free)}</strong>
+          <strong>{formatUsdc(free)}</strong>
           <span>free nUSDC</span>
         </div>
       </div>
@@ -56,6 +94,11 @@ export function BondGauge({ parts }: { parts: GaugePart[] }) {
 }
 
 export function UtilizationBar({ parts, totalLabel, total }: { parts: GaugePart[]; totalLabel: string; total: bigint }) {
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setDrawn(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const widths = shares(parts.map((part) => part.value));
   return (
     <div className="util">
@@ -65,7 +108,11 @@ export function UtilizationBar({ parts, totalLabel, total }: { parts: GaugePart[
       </div>
       <div className="bar" role="img" aria-label={parts.map((part) => `${part.label} ${formatUsdc(part.value)}`).join(", ")}>
         {parts.map((part, index) => (
-          <span key={part.label} className={`bar-seg ${part.tone}`} style={{ width: `${widths[index] ?? 0}%` }} />
+          <span
+            key={part.label}
+            className={`bar-seg ${part.tone}`}
+            style={{ width: drawn ? `${widths[index] ?? 0}%` : "0%" }}
+          />
         ))}
       </div>
       <ul className="legend inline">

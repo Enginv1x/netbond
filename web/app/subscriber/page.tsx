@@ -51,7 +51,7 @@ export default function SubscriberPage() {
 
   return (
     <Shell>
-      <section className="guide" aria-label="Test in 60 seconds">
+      <section className="guide" aria-label="Test in 60 seconds" data-reveal>
         <div className="kicker">Test in 60 seconds</div>
         <h2>A judge can finish a line in a minute</h2>
         <ol>
@@ -101,7 +101,7 @@ export default function SubscriberPage() {
         <span className={book && book.mine.length > 0 ? "pill done" : "pill"}>5. Subscribed</span>
       </div>
 
-      <article className="card">
+      <article className="card" data-reveal>
         <h3>Faucet and trustline</h3>
         <p className="muted">These steps only fund a testnet account. nUSDC is play money.</p>
         <div className="actions">
@@ -130,11 +130,11 @@ export default function SubscriberPage() {
         )}
       </article>
 
-      <section className="section">
+      <section className="section" data-reveal>
         <h2>Plans</h2>
         <div className="stack-list">
-        {(book?.plans ?? []).filter((plan) => plan.active).map((plan) => (
-          <article className="card" key={plan.id.toString()}>
+        {(book?.plans ?? []).filter((plan) => plan.active).map((plan, index) => (
+          <article className={index % 2 === 1 ? "card delay-1" : "card"} data-reveal key={plan.id.toString()}>
             <div className="row">
               <div>
                 <h3>{plan.name}</h3>
@@ -164,7 +164,7 @@ export default function SubscriberPage() {
         </div>
       </section>
 
-      <section className="section">
+      <section className="section" data-reveal>
         <h2>Your subscriptions</h2>
         <div className="stack-list">
         {(book?.mine ?? []).map((sub) => {

@@ -18,7 +18,7 @@ export default function HomePage() {
   return (
     <Shell>
       <section className="hero">
-        <div>
+        <div data-reveal>
           <div className="kicker">{deployment.ispName} · {deployment.ispCity}</div>
           <h1>The ISP posts a bond. The uptime promise pays itself.</h1>
           <p className="lede">
@@ -32,7 +32,7 @@ export default function HomePage() {
             <Link className="ghost" href="/isp">Swiftnet desk</Link>
           </div>
         </div>
-        <aside className="panel bond-card">
+        <aside className="panel bond-card delay-1" data-reveal>
           <div className="row">
             <div className="label">Bond health</div>
             <span className="live"><span className="pulse" aria-hidden="true" /> Live testnet</span>
@@ -56,20 +56,20 @@ export default function HomePage() {
 
       <SlaSandbox />
 
-      <section className="grid-3">
-        <article className="card step">
+      <section className="grid-3 section">
+        <article className="card step" data-reveal>
           <div className="icon"><IconLock /></div>
           <div className="step-no">01</div>
           <h3>Prepay, and the bond locks</h3>
           <p>You pay the plan price. The contract reserves the same amount of Swiftnet’s deposit until the period ends.</p>
         </article>
-        <article className="card step">
+        <article className="card step delay-1" data-reveal>
           <div className="icon"><IconSign /></div>
           <div className="step-no">02</div>
           <h3>A monitor signs the outage</h3>
           <p>The report is an ed25519 signature over this contract, the subscription, and a nonce. A forged or replayed report is rejected.</p>
         </article>
-        <article className="card step">
+        <article className="card step delay-2" data-reveal>
           <div className="icon"><IconPulse /></div>
           <div className="step-no">03</div>
           <h3>You pay only for uptime</h3>
@@ -77,13 +77,13 @@ export default function HomePage() {
         </article>
       </section>
 
-      <section className="section">
+      <section className="section" data-reveal>
         <h2>Plans on the book</h2>
         {!deployed && <p>Deploy the contracts to fill this list. The commands are in the README.</p>}
         <div className="grid-2">
           <div className="stack-list">
-            {(book?.plans ?? []).map((plan) => (
-              <article className="card" key={plan.id.toString()}>
+            {(book?.plans ?? []).map((plan, index) => (
+              <article className={index % 2 === 1 ? "card delay-1" : "card"} data-reveal key={plan.id.toString()}>
                 <div className="row">
                   <h3>{plan.name}</h3>
                   <strong className="num">{formatUsdc(plan.price)} nUSDC</strong>
@@ -98,7 +98,7 @@ export default function HomePage() {
             ))}
             {deployed && book && book.plans.length === 0 && <p>No plans yet. Swiftnet can list one from the desk.</p>}
           </div>
-          <div className="card">
+          <div className="card delay-1" data-reveal>
             <h3>Sample transactions</h3>
             {deployment.sampleTxs.length === 0 ? (
               <p className="muted">Hashes from the demo walkthrough land here after the testnet script runs.</p>

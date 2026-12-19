@@ -155,7 +155,7 @@ export function SlaSandbox() {
   const verdictClass = verdict.kind === "ok" ? "ok" : verdict.kind === "reject" ? "error" : "";
 
   return (
-    <section className="section sandbox" id="sandbox">
+    <section className="section sandbox" id="sandbox" data-reveal>
       <div className="kicker">No wallet required</div>
       <h2>SLA &amp; Payout Sandbox (mirrors Soroban math)</h2>
       <p className="lede">
@@ -267,7 +267,7 @@ export function SlaSandbox() {
             Signed in this browser with a demo key. The live contract accepts only the Swiftnet monitor key.
           </p>
           <p className="mono sig">{sigHex || "Signature appears after a report check."}</p>
-          <div className={`verdict ${verdictClass}`} role="status">
+          <div key={verdict.kind === "idle" ? "idle" : verdict.title} className={`verdict ${verdictClass}`} role="status">
             {verdict.kind === "idle" ? (
               <p>Press a report to see how the contract treats it.</p>
             ) : (
