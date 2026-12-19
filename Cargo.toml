@@ -1,0 +1,11 @@
+[workspace]
+resolver = "2"
+members = ["contracts/netbond", "contracts/faucet"]
+
+[workspace.dependencies]
+soroban-sdk = "30.0.0"
+
+# Checked arithmetic stays on in the wasm we deploy. A bad multiply
+# fails the transaction instead of wrapping into a huge payout.
+[profile.release]
+overflow-checks = true

@@ -1,0 +1,51 @@
+{
+  "network": "testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "horizonUrl": "https://horizon-testnet.stellar.org",
+  "contractId": "CAHOMIJ7O7PUWLDBDVOBEC5YFLSYM252J2IJDRG6EL4X4WZ7O5Q7EW6U",
+  "tokenContractId": "CB4ETQ3BHKTG4QLO22IX6RDIF56FURBDYWNPEVP2UNTVUMKCP4GZNWPH",
+  "faucetContractId": "CBSKL52ERRGPUZAZ227FUWNGKWAK2YXJYUBJU2ZDRLGX72NIGWJXZNWJ",
+  "tokenCode": "nUSDC",
+  "tokenIssuer": "GBGR2U6IRA2GIBT6AU4BMHKNLCMZVO3U356RAT7KXOHK7LCY6EDRHVFY",
+  "tokenDecimals": 7,
+  "admin": "GBGR2U6IRA2GIBT6AU4BMHKNLCMZVO3U356RAT7KXOHK7LCY6EDRHVFY",
+  "isp": "GA5OSZFCVD7BBKSCYI4FN6OFSTMHV3BWY3B6Y3GBJ2C2EYKSK2CVVFBR",
+  "ispName": "Swiftnet",
+  "ispCity": "Abuja",
+  "monitorPublic": "GDKXDSROMGI7CILUELNSLN67Q5SG5XMP2CLFTAPUJHZ6GDO3OPAVPWUV",
+  "disputeWindowSecs": 86400,
+  "demoPlanId": 2,
+  "sampleTxs": [
+    {
+      "label": "Swiftnet Home 50 listed",
+      "hash": "950a33c73490c6c776415e058266c4848a34e78de7b3d621758cb1e0e0205f65",
+      "note": "30 nUSDC, 30 days, 99% uptime."
+    },
+    {
+      "label": "Swiftnet Orbit Demo listed",
+      "hash": "9f28735c722807055176015e2a0704e31b5d34cd4a553318f9855260d64e4909",
+      "note": "10 nUSDC, 10 minutes, 100% uptime. This is the walkthrough plan."
+    },
+    {
+      "label": "Swiftnet bond posted",
+      "hash": "013bbcc790c5b7a3ba5b11713b71ddee43da71ba0c89f8bd4bba7c7f32e9ea8a",
+      "note": "2,000 nUSDC locked. Credits are paid from this."
+    },
+    {
+      "label": "Subscriber prepays Orbit Demo",
+      "hash": "bb5c515cebecd75b20853fa5292668d300bf0a3c2a3e32c4d81d7f1d524ffc80",
+      "note": "10 nUSDC escrowed. A matching 10 nUSDC of the bond is reserved."
+    },
+    {
+      "label": "30 second outage credited",
+      "hash": "8592072e8e136ac0cdc8e933a42a7e40bb49a1ef6f622b66fab4c984def76fba",
+      "note": "0.50 nUSDC paid from the bond. A forged report and the replay were rejected before this and did not land."
+    },
+    {
+      "label": "Prorated cancel",
+      "hash": "da6b8276eb3abaf8816a3a1e88da468132cf956dad12a9058f9d7c803d6e81b6",
+      "note": "7.5833333 nUSDC unused time back to the subscriber, 2.4166667 nUSDC to Swiftnet. The 0.50 credit stayed paid."
+    }
+  ]
+}

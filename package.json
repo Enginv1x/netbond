@@ -1,0 +1,13 @@
+{
+  "name": "netbond",
+  "private": true,
+  "workspaces": ["web", "monitor"],
+  "scripts": {
+    "dev": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "start": "npm run start -w web",
+    "test:monitor": "npm test -w monitor",
+    "monitor": "npm run outage -w monitor --",
+    "test:contracts": "cargo test --workspace"
+  }
+}

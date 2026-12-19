@@ -1,0 +1,26 @@
+# Secrets. The Stellar CLI key store lives outside this repo.
+# .env is only for optional local overrides such as MONITOR_SECRET_KEY.
+.env
+.env.*
+!.env.example
+*.secret
+*.seed
+monitor/.last-report.json
+
+# Rust build output
+target/
+test_snapshots/
+**/*.wasm
+
+# Node
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+npm-debug.log*
+
+# Local tooling
+.stellar/
+.DS_Store
+*.log

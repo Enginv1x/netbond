@@ -1,0 +1,13 @@
+{
+  "name": "netbond-monitor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "outage": "node --experimental-strip-types src/cli.ts outage",
+    "watch": "node --experimental-strip-types src/cli.ts watch",
+    "test": "node --experimental-strip-types --test test/message.test.ts"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.0.0"
+  }
+}

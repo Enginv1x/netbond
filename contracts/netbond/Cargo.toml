@@ -1,0 +1,22 @@
+[package]
+name = "netbond"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Uptime-guaranteed internet subscriptions on Soroban"
+
+[lib]
+crate-type = ["cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+# Same major line the SDK's own signature tests use.
+ed25519-dalek = "=2.1.1"
+
+[features]
+testutils = ["soroban-sdk/testutils"]
