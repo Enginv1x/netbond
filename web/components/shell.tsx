@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { deployment, isDeployed } from "@/lib/deployment";
 import { accountUrl, contractUrl, shortId } from "@/lib/format";
 import { useWallet } from "@/lib/wallet";
-import { OrbitBackdrop } from "@/components/orbit";
+import { Starfield } from "@/components/starfield";
 import type { ReactNode } from "react";
 
 const links = [
@@ -22,18 +22,18 @@ export function Shell({ children }: { children: ReactNode }) {
   useReveal(path);
   return (
     <div className="shell">
-      <OrbitBackdrop />
-      <div className="orbit-veil" aria-hidden="true" />
+      <Starfield />
       <header className="topbar">
         <div className="wrap top">
           <Link href="/" className="brand">
+            <span className="mark" aria-hidden="true">
+              <svg viewBox="0 0 18 18">
+                <path d="M3 3h4.2L9 6.2 10.8 3H15L11.2 9 15 15h-4.2L9 11.8 7.2 15H3l3.8-6L3 3Z" fill="none" stroke="currentColor" strokeWidth="1.3" />
+              </svg>
+            </span>
             <strong>NetBond</strong>
             <span>Swiftnet · {deployment.ispCity}</span>
           </Link>
-          <span className="status-pill" role="status">
-            <span className="pulse" aria-hidden="true" />
-            STELLAR TESTNET
-          </span>
           <nav className="nav">
             {links.map((link) => (
               <Link key={link.href} href={link.href} aria-current={path === link.href ? "page" : undefined}>
@@ -41,18 +41,45 @@ export function Shell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </nav>
+          <span className="status-pill" role="status">
+            <span className="pulse" aria-hidden="true" />
+            STELLAR TESTNET
+          </span>
           {wallet.address ? (
-            <button className="ghost" onClick={wallet.disconnect} title={wallet.address}>
+            <button className="ghost" type="button" onClick={wallet.disconnect} title={wallet.address}>
               {shortId(wallet.address)}
             </button>
           ) : (
-            <button className="solid connect" onClick={() => void wallet.connect()}>
+            <button className="solid connect" type="button" onClick={() => void wallet.connect()}>
               <span className="connect-full">Connect Freighter</span>
               <span className="connect-short">Connect</span>
             </button>
           )}
         </div>
       </header>
+      {(wallet.missingExtension || wallet.error) && (
+        <div className="wallet-note" role="status">
+          <div className="wrap">
+            {wallet.missingExtension ? (
+              <>
+                <strong>Freighter wallet extension not detected</strong>
+                <p>
+                  Install it from{" "}
+                  <a href="https://www.freighter.app/" target="_blank" rel="noreferrer">
+                    https://www.freighter.app/
+                  </a>
+                  . You can still test the full outage simulator and sandbox without a wallet.
+                </p>
+              </>
+            ) : (
+              <p>{wallet.error}</p>
+            )}
+            <button className="ghost" type="button" onClick={wallet.dismissNotice}>
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
       <main className="wrap main">{children}</main>
       <footer className="wrap foot">
         <div>Testnet only. nUSDC is play money issued for this demo. Nothing here touches Stellar mainnet.</div>
@@ -133,6 +160,7 @@ function useReveal(path: string) {
 }
 
 function Id({ label, id, href }: { label: string; id: string; href: string }) {
+  const [copied, setCopied] = useState(false);
   if (!id) return null;
   return (
     <div className="idrow">
@@ -140,6 +168,18 @@ function Id({ label, id, href }: { label: string; id: string; href: string }) {
       <a className="mono" href={href} target="_blank" rel="noreferrer">
         {id}
       </a>
+        <button
+        className="ghost copy"
+        type="button"
+        aria-label={`Copy ${label} ID`}
+        onClick={() => {
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 1600);
+          void navigator.clipboard.writeText(id).catch(() => setCopied(false));
+        }}
+      >
+        {copied ? "Copied" : "Copy"}
+      </button>
     </div>
   );
 }

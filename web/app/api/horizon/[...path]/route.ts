@@ -3,7 +3,7 @@ import { rateLimit } from "@/lib/rate-limit";
 const HORIZON = "https://horizon-testnet.stellar.org";
 
 async function forward(request: Request, path: string[]) {
-  const limited = rateLimit(request, "horizon", 180, 60_000);
+  const limited = rateLimit(request, "horizon", 720, 60_000);
   if (limited) return limited;
   if (path.some((part) => part.includes("..") || part.includes(":") || part.includes("\\"))) {
     return Response.json({ error: "that path is not forwarded" }, { status: 400 });

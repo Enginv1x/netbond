@@ -31,8 +31,8 @@ export default function IspPage() {
   const [bondAmount, setBondAmount] = useState("100");
 
   async function run(label: string, work: () => Promise<string>) {
-    if (!wallet.address) {
-      setError("Connect the Swiftnet wallet in Freighter first.");
+    if (!wallet.address || wallet.networkOk === false) {
+      setError("Connect Freighter on Stellar Testnet first");
       return;
     }
     setBusy(label);
@@ -62,7 +62,7 @@ export default function IspPage() {
         {deployment.isp ? ` The published Swiftnet account is ${shortId(deployment.isp)}.` : ""}
         {isSwiftnet ? " This wallet is that account." : " A connected wallet can open its own ISP book."}
       </p>
-      {(error || loadError) && <p className="banner error">{error || loadError}</p>}
+      {(error || loadError || wallet.error) && <p className="banner error">{error || loadError || wallet.error}</p>}
       {notice && <p className="banner ok">{notice}</p>}
 
       <section className="grid-3">

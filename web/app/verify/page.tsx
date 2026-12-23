@@ -119,9 +119,12 @@ export default function VerifyPage() {
                   </a>
                 )}
                 {step.href && (
-                  <a className="mono" href={step.href} target="_blank" rel="noreferrer">
-                    {step.link}
-                  </a>
+                  <p className="idrow">
+                    <a className="mono" href={step.href} target="_blank" rel="noreferrer">
+                      {step.link}
+                    </a>
+                    <CopyId id={deployment.contractId} />
+                  </p>
                 )}
               </article>
             </li>
@@ -171,5 +174,22 @@ export default function VerifyPage() {
         </div>
       </section>
     </Shell>
+  );
+}
+
+function CopyId({ id }: { id: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      className="ghost copy"
+      type="button"
+      onClick={() => {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1600);
+        void navigator.clipboard.writeText(id).catch(() => setCopied(false));
+      }}
+    >
+      {copied ? "Copied" : "Copy contract ID"}
+    </button>
   );
 }

@@ -10,12 +10,26 @@ interface Bucket {
 }
 
 const buckets = new Map<string, Bucket>();
+const IP = /^(?:\d{1,3}\.){3}\d{1,3}$|^[0-9a-fA-F:]+$/;
 
+function cleanIp(value: string | null | undefined): string | null {
+  const raw = value?.trim().replace(/^\[|\]$/g, "") ?? "";
+  if (!raw || raw.length > 80 || !IP.test(raw)) return null;
+  return raw;
+}
+
+/**
+ * A visitor can prepend any value to X-Forwarded-For. The address the nearest
+ * proxy actually saw is the last hop, so that is the one this limiter keys on.
+ */
 export function clientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
-  const first = forwarded?.split(",")[0]?.trim();
-  const raw = first || request.headers.get("x-real-ip")?.trim() || "unknown";
-  return raw.slice(0, 80);
+  if (forwarded) {
+    const hops = forwarded.split(",").map((part) => cleanIp(part)).filter((part): part is string => Boolean(part));
+    const nearest = hops[hops.length - 1];
+    if (nearest) return nearest;
+  }
+  return cleanIp(request.headers.get("x-real-ip")) ?? "unknown";
 }
 
 export function takeToken(

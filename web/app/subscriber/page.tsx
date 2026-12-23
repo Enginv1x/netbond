@@ -26,6 +26,11 @@ export default function SubscriberPage() {
   useEffect(() => setTxs(readTxs()), []);
 
   async function run(label: string, work: () => Promise<string | void>) {
+    if (!wallet.address || wallet.networkOk === false) {
+      setNotice("");
+      setError("Connect Freighter on Stellar Testnet first");
+      return;
+    }
     setBusy(label);
     setError("");
     setNotice("");
@@ -105,22 +110,20 @@ export default function SubscriberPage() {
         <h3>Faucet and trustline</h3>
         <p className="muted">These steps only fund a testnet account. nUSDC is play money.</p>
         <div className="actions">
-          {wallet.address && (
-            <button className="ghost" disabled={!!busy} onClick={() => run("Friendbot", async () => fundWithFriendbot(wallet.address!))}>
-              Get test XLM
-            </button>
-          )}
-          {wallet.address && deployed && (
-            <button className="ghost" disabled={!!busy} onClick={() => run("Trustline", () => changeTrust(wallet.address!, wallet.sign))}>
+          <button className="ghost" type="button" disabled={!!busy} onClick={() => run("Friendbot", async () => fundWithFriendbot(wallet.address!))}>
+            Get test XLM
+          </button>
+          {deployed && (
+            <button className="ghost" type="button" disabled={!!busy} onClick={() => run("Trustline", () => changeTrust(wallet.address!, wallet.sign))}>
               Trust {deployment.tokenCode}
             </button>
           )}
-          {wallet.address && deployed && (
-            <button className="solid" disabled={!!busy} onClick={() => run("Faucet drip", () => drip(wallet.address!, wallet.sign))}>
+          {deployed && (
+            <button className="solid" type="button" disabled={!!busy} onClick={() => run("Faucet drip", () => drip(wallet.address!, wallet.sign))}>
               Get test {deployment.tokenCode}
             </button>
           )}
-          {!wallet.address && <p className="muted">Connect Freighter to fund this account.</p>}
+          {!wallet.address && <p className="muted">These steps need Freighter on Stellar Testnet. A click without the wallet says so here.</p>}
         </div>
         {account && (
           <p className="muted">
@@ -149,8 +152,19 @@ export default function SubscriberPage() {
                 <div>
                   <button
                     className="solid"
-                    disabled={!ready || !!busy}
-                    onClick={() => run("Subscribe", () => subscribe(plan.id, wallet.address!, wallet.sign))}
+                    type="button"
+                    disabled={!!busy}
+                    onClick={() => {
+                      if (!wallet.address || wallet.networkOk === false) {
+                        setError("Connect Freighter on Stellar Testnet first");
+                        return;
+                      }
+                      if (!ready) {
+                        setError("Get test XLM, trust nUSDC, and take a faucet drip before subscribing.");
+                        return;
+                      }
+                      void run("Subscribe", () => subscribe(plan.id, wallet.address!, wallet.sign));
+                    }}
                   >
                     Subscribe
                   </button>
@@ -187,11 +201,11 @@ export default function SubscriberPage() {
               </p>
               {sub.status === 1 && (
                 <div className="actions">
-                  <button className="danger" disabled={!!busy} onClick={() => run("Cancel", () => cancel(sub.id, wallet.address!, wallet.sign))}>
+                  <button className="danger" type="button" disabled={!!busy} onClick={() => run("Cancel", () => cancel(sub.id, wallet.address!, wallet.sign))}>
                     Cancel for a prorated refund
                   </button>
                   {!sub.dispute_used && (
-                    <button className="ghost" disabled={!!busy} onClick={() => run("Open dispute", () => openDispute(sub.id, wallet.address!, wallet.sign))}>
+                    <button className="ghost" type="button" disabled={!!busy} onClick={() => run("Open dispute", () => openDispute(sub.id, wallet.address!, wallet.sign))}>
                       Monitor silent? Open a dispute
                     </button>
                   )}

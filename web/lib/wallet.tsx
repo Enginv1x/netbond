@@ -13,9 +13,26 @@ interface WalletValue {
   address: string | null;
   networkOk: boolean | null;
   error: string;
+  missingExtension: boolean;
   connect: () => Promise<void>;
   disconnect: () => void;
+  dismissNotice: () => void;
   sign: (xdr: string) => Promise<string>;
+}
+
+async function freighterInstalled(): Promise<boolean> {
+  try {
+    const { isConnected } = await import("@stellar/freighter-api");
+    const result = await Promise.race([
+      isConnected(),
+      new Promise<{ isConnected: boolean }>((resolve) => {
+        window.setTimeout(() => resolve({ isConnected: false }), 2000);
+      }),
+    ]);
+    return Boolean(result.isConnected) && !("error" in result && result.error);
+  } catch {
+    return false;
+  }
 }
 
 const WalletContext = createContext<WalletValue | null>(null);
@@ -57,15 +74,23 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [address, setAddress] = useState<string | null>(null);
   const [networkOk, setNetworkOk] = useState<boolean | null>(null);
   const [error, setError] = useState("");
+  const [missingExtension, setMissingExtension] = useState(false);
 
   const value = useMemo<WalletValue>(
     () => ({
       address,
       networkOk,
       error,
+      missingExtension,
       connect: async () => {
         setError("");
+        setMissingExtension(false);
         try {
+          const installed = await freighterInstalled();
+          if (!installed) {
+            setMissingExtension(true);
+            return;
+          }
           const kit = await loadKit();
           const { address: next } = await kit.authModal();
           const network = await kit.getNetwork();
@@ -79,6 +104,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
           const message = err instanceof Error ? err.message : String(err);
           // Closing the wallet picker is not a failure.
           if (message.toLowerCase().includes("closed the modal")) return;
+          if (/not connected|not installed|not available|varial is not/i.test(message)) {
+            setMissingExtension(true);
+            return;
+          }
           setError(message);
         }
       },
@@ -86,7 +115,12 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         setAddress(null);
         setNetworkOk(null);
         setError("");
+        setMissingExtension(false);
         void loadKit().then((kit) => kit.disconnect());
+      },
+      dismissNotice: () => {
+        setMissingExtension(false);
+        setError("");
       },
       sign: async (xdr: string) => {
         if (!address) throw new Error("Connect Freighter first.");
@@ -104,7 +138,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         return signed.signedTxXdr;
       },
     }),
-    [address, error, networkOk],
+    [address, error, missingExtension, networkOk],
   );
 
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
